@@ -34,12 +34,13 @@ def analyze_log(log_text: str, source: str = "paste") -> dict:
 قدم تحليل كامل حسب التعليمات أعلاه."""
 
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-2.5-flash",
             contents=prompt,
             config={
                 "system_instruction": SYSTEM_PROMPT,
                 "max_output_tokens": 4096,
                 "temperature": 0.3,
+                "thinking_config": {"thinking_budget": 0},
             }
         )
         text = response.text
