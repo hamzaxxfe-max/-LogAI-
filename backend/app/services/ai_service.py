@@ -34,7 +34,7 @@ def analyze_log(log_text: str, source: str = "paste") -> dict:
 قدم تحليل كامل حسب التعليمات أعلاه."""
 
         response = client.models.generate_content(
-            model="gemini-2.0-flash-exp",
+            model="gemini-2.0-flash",
             contents=prompt,
             config={
                 "system_instruction": SYSTEM_PROMPT,

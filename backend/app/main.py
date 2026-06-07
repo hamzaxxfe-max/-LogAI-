@@ -29,6 +29,10 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+@app.get("/api/health")
+async def health():
+    return {"status": "ok"}
+
 allowed_origins = os.getenv(
     "CORS_ORIGINS",
     "http://localhost:3000,http://127.0.0.1:3000,http://localhost:8082,http://127.0.0.1:8082"

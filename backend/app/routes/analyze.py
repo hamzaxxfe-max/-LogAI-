@@ -26,7 +26,3 @@ async def analyze(request: Request, req: AnalyzeRequest):
         return result
     except Exception:
         raise HTTPException(status_code=500, detail="Analysis failed. Please try again.")
-
-@router.get("/health")
-async def health():
-    return {"status": "ok"}
