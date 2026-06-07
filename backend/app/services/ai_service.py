@@ -1,10 +1,8 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
-from google import genai
 
-load_dotenv()
-
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+load_dotenv(Path(__file__).parent.parent.parent / ".env")
 
 SYSTEM_PROMPT = """أنت خبير تحليل أخطاء برمجي. دورك تحلل الـ error logs وتشرحها بلغة عامية مفهومة.
 للأخطاء بالكود، اشرحها بالعامية الأردنية. لكل خطأ قدم:
@@ -18,8 +16,14 @@ SYSTEM_PROMPT = """أنت خبير تحليل أخطاء برمجي. دورك ت
 حلل الأخطاء من أي لغة: Python, JavaScript, Java, Go, Rust, C++, Bash, Docker, SQL.
 إذا كان الـ log واضح، قدم تحليل دقيق. إذا كان غامض، اسأل عن التفاصيل الناقصة."""
 
+def _get_client():
+    from google import genai
+    return genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
 def analyze_log(log_text: str, source: str = "paste") -> dict:
-    prompt = f"""مصدر الـ log: {source}
+    try:
+        client = _get_client()
+        prompt = f"""مصدر الـ log: {source}
 الـ log:
 ```
 {log_text}
@@ -27,16 +31,23 @@ def analyze_log(log_text: str, source: str = "paste") -> dict:
 
 قدم تحليل كامل حسب التعليمات أعلاه."""
 
-    response = client.models.generate_content(
-        model="gemini-3.1-flash-lite",
-        contents=prompt,
-        config={
-            "system_instruction": SYSTEM_PROMPT,
-            "max_output_tokens": 4096,
-            "temperature": 0.3,
+        response = client.models.generate_content(
+            model="gemini-3.1-flash-lite",
+            contents=prompt,
+            config={
+                "system_instruction": SYSTEM_PROMPT,
+                "max_output_tokens": 4096,
+                "temperature": 0.3,
+            }
+        )
+        text = response.text
+    except Exception as e:
+        return {
+            "analysis": f"**خطأ في الاتصال بالذكاء الاصطناعي**\n\n{str(e)}\n\nتأكد من أن مفتاح API صحيح ومن اتصالك بالإنترنت.",
+            "source": source,
+            "language": _detect_language(log_text),
+            "error": str(e),
         }
-    )
-    text = response.text
 
     return {
         "analysis": text,
