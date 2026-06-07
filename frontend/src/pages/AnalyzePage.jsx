@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 
 export default function AnalyzePage() {
   const [logText, setLogText] = useState('');
@@ -65,8 +66,8 @@ export default function AnalyzePage() {
               {result.source}
             </span>
           </div>
-          <div className="prose prose-donkey-brown max-w-none text-sm leading-relaxed whitespace-pre-wrap text-donkey-dark">
-            {result.analysis}
+          <div className="prose prose-donkey-brown max-w-none text-sm leading-relaxed text-donkey-dark">
+            <ReactMarkdown>{result.analysis}</ReactMarkdown>
           </div>
         </div>
       )}

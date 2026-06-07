@@ -20,8 +20,8 @@ def test_analyze_log_returns_error_on_exception():
         mock_get_client.side_effect = Exception("API error")
         result = analyze_log("some log", "paste")
 
-    assert "error" in result
     assert result["source"] == "paste"
+    assert "خطأ في الاتصال" in result["analysis"]
 
 
 def test_analyze_log_success():

@@ -24,8 +24,8 @@ async def analyze(request: Request, req: AnalyzeRequest):
     try:
         result = await asyncio.to_thread(analyze_log, req.log_text, req.source)
         return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Analysis failed. Please try again.")
 
 @router.get("/health")
 async def health():

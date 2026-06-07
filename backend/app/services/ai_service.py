@@ -1,4 +1,5 @@
 import os
+from functools import lru_cache
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -16,6 +17,7 @@ SYSTEM_PROMPT = """أنت خبير تحليل أخطاء برمجي. دورك ت
 حلل الأخطاء من أي لغة: Python, JavaScript, Java, Go, Rust, C++, Bash, Docker, SQL.
 إذا كان الـ log واضح، قدم تحليل دقيق. إذا كان غامض، اسأل عن التفاصيل الناقصة."""
 
+@lru_cache(maxsize=1)
 def _get_client():
     from google import genai
     return genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -32,7 +34,7 @@ def analyze_log(log_text: str, source: str = "paste") -> dict:
 قدم تحليل كامل حسب التعليمات أعلاه."""
 
         response = client.models.generate_content(
-            model="gemini-3.1-flash-lite",
+            model="gemini-2.0-flash-exp",
             contents=prompt,
             config={
                 "system_instruction": SYSTEM_PROMPT,
@@ -41,12 +43,11 @@ def analyze_log(log_text: str, source: str = "paste") -> dict:
             }
         )
         text = response.text
-    except Exception as e:
+    except Exception:
         return {
-            "analysis": f"**خطأ في الاتصال بالذكاء الاصطناعي**\n\n{str(e)}\n\nتأكد من أن مفتاح API صحيح ومن اتصالك بالإنترنت.",
+            "analysis": "**خطأ في الاتصال بالذكاء الاصطناعي**\n\nتعذر الاتصال بخدمة التحليل. تأكد من أن مفتاح API صحيح ومن اتصالك بالإنترنت.",
             "source": source,
             "language": _detect_language(log_text),
-            "error": str(e),
         }
 
     return {
