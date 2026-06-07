@@ -1,8 +1,8 @@
 import asyncio
-from typing import Literal
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, field_validator
 from app.services.ai_service import analyze_log
+from app.limiter import limiter
 
 router = APIRouter()
 
@@ -10,12 +10,23 @@ class AnalyzeRequest(BaseModel):
     log_text: str
     source: str = "paste"
 
+    @field_validator("log_text")
+    @classmethod
+    def non_empty(cls, v):
+        stripped = v.strip()
+        if not stripped:
+            raise ValueError("log_text is required")
+        return stripped
+
 @router.post("/analyze")
-async def analyze(req: AnalyzeRequest):
-    if not req.log_text.strip():
-        raise HTTPException(status_code=400, detail="log_text is required")
+@limiter.limit("20/minute")
+async def analyze(request: Request, req: AnalyzeRequest):
     try:
         result = await asyncio.to_thread(analyze_log, req.log_text, req.source)
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+
+@router.get("/health")
+async def health():
+    return {"status": "ok"}
